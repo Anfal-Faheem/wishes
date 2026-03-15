@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You ❤️</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+height:100vh;
+overflow:hidden;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+/* ---------- SCREEN ---------- */
+.screen{
+position:absolute;
+width:100%;
+height:100%;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+transition:1s;
+padding:20px;
+text-align:center;
+}
+.hidden{opacity:0;pointer-events:none;}
+
+/* ---------- COUNTDOWN ---------- */
+.count-title{font-size:28px;margin-bottom:20px;}
+#countdown{font-size:60px;font-weight:bold;}
+
+/* ---------- BIRTHDAY ---------- */
+.birthday-text{
+font-size:55px;
+font-weight:700;
+background:linear-gradient(90deg,#ffd700,#fff,#ffd700);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+animation:glow 2s infinite alternate;
+margin-bottom:20px;
+}
+
+@keyframes glow{
+from{filter:drop-shadow(0 0 5px gold);}
+to{filter:drop-shadow(0 0 25px gold);}
+}
+
+.btn{
+padding:14px 36px;
+border:none;
+border-radius:40px;
+font-size:17px;
+cursor:pointer;
+background:white;
+color:#203a43;
+margin-top:20px;
+}
+
+/* ---------- ENVELOPE ---------- */
+.envelope{
+width:300px;
+height:180px;
+background:#f8d7da;
+position:relative;
+cursor:pointer;
+border-radius:8px;
+box-shadow:0 20px 40px rgba(0,0,0,.4);
+}
+.flap{
+position:absolute;
+top:0;
+width:100%;
+height:100%;
+background:#f5c2c7;
+clip-path:polygon(0 0,100% 0,50% 60%);
+transform-origin:top;
+transition:1s;
+}
+.envelope.open .flap{transform:rotateX(180deg);}
+.envelope-text{
+position:absolute;
+bottom:18px;
+width:100%;
+text-align:center;
+font-weight:bold;
+color:#7a1c28;
+}
+
+/* ---------- CHAT ---------- */
+.letter{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%) scale(0);
+width:90%;
+max-width:420px;
+background:white;
+color:#333;
+border-radius:18px;
+padding:20px;
+transition:.8s;
+box-shadow:0 20px 40px rgba(0,0,0,0.4);
+}
+.letter.show{transform:translate(-50%,-50%) scale(1);}
+
+.chat{
+background:#e5ddd5;
+padding:15px;
+border-radius:15px;
+margin-top:10px;
+height:300px;
+overflow:auto;
+}
+
+.msg{
+background:white;
+padding:10px 14px;
+border-radius:10px;
+margin:8px 0;
+max-width:80%;
+}
+.me{background:#dcf8c6;margin-left:auto;}
+
+.memoryBtn{
+margin-top:15px;
+width:100%;
+padding:12px;
+border:none;
+border-radius:12px;
+background:#ff7eb3;
+color:white;
+font-weight:bold;
+cursor:pointer;
+display:none;
+}
+
+/* ---------- LETTER PAGE ---------- */
+.letterPage{
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:black;
+display:flex;
+align-items:center;
+justify-content:center;
+opacity:0;
+pointer-events:none;
+transition:1s;
+padding:20px;
+}
+.letterPage.show{opacity:1;pointer-events:auto;}
+
+.paper{
+background:#fffdf7;
+color:#333;
+max-width:650px;
+width:100%;
+max-height:90vh;
+overflow-y:auto;
+padding:40px;
+border-radius:10px;
+line-height:1.9;
+box-shadow:0 30px 80px rgba(0,0,0,0.5);
+font-size:16px;
+}
+
+.paper p{
+margin-bottom:18px;
+}
+
+/* ---------- FINAL ---------- */
+.final{
+position:absolute;
+width:100%;
+height:100%;
+background:black;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:45px;
+font-weight:300;
+opacity:0;
+pointer-events:none;
+transition:2s;
+text-align:center;
+padding:20px;
+}
+.final.show{opacity:1;}
+
+/* ---------- MOBILE ---------- */
+@media(max-width:600px){
+.birthday-text{font-size:38px;}
+#countdown{font-size:42px;}
+.paper{padding:25px;font-size:15px;}
+.chat{height:260px;}
+.final{font-size:30px;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- COUNTDOWN -->
+<div class="screen" id="countScreen">
+<div class="count-title">Counting moments until your birthday...</div>
+<div id="countdown">00:00:00</div>
+
+</div>
+
+<!-- BIRTHDAY -->
+<div class="screen hidden" id="birthdayScreen">
+<div class="birthday-text">Happyyyy Birthday Sanabil ❤️</div>
+<button class="btn" onclick="goEnvelope()">Continue</button>
+</div>
+
+<!-- ENVELOPE -->
+<div class="screen hidden" id="envelopeScreen">
+<div class="envelope" onclick="openEnvelope()" id="envelope">
+<div class="flap"></div>
+<div class="envelope-text">Open me</div>
+</div>
+</div>
+
+<!-- CHAT -->
+<div class="letter" id="letter">
+<h3 style="text-align:center;">A message for you 💌</h3>
+<div class="chat" id="chatBox"></div>
+<button class="memoryBtn" id="memoryBtn" onclick="openLetter()">Memories</button>
+</div>
+
+<!-- LETTER PAGE -->
+<div class="letterPage" id="letterPage">
+<div class="paper">
+
+<h2 style="text-align:center;margin-bottom:25px;">For You 🤍</h2>
+
+
+Our memories 🥺❤️
+Hamari mulakat tou 2nd year me hoi thi tab hamari dosti nhi thi sab ki trha mujy b rude lagi thi pehli baar😅. Uni aa kr hamari dosti hoi, lekin aesa lagta ha jese bachpan se jante ho aik dusre ko. Thore waqt me kafi memories bana li ham ne. Eid pr tumhare ghar jana phir bhai ki shadi me bohot enjoy kiya. Meri birthday ko jis tarha se celebrate kiya mujy bohot acha laga 💝. Har event pr tumhara chamak challo ban kr pics bejhna😅, really loved that❤️
+
+Sometimes I think about how lucky I am — to have found someone who gets me without words 🤫, who can read my silence 🤐, who knows exactly when to pull me out of my overthinking 🤯 and when to just sit beside me in it 🛋️. You’re my home 🏠 in human form and you are irreplaceable 💎 in your loved one's life and no one can take your place. 💝 No one comes close to the loyalty, care, and protection 🛡️ you give to your loved ones.
+
+🌷 یہ تو اک رسم جہاں ہے جو ادا ہوتی ہے 🌞 ورنہ سورج کی کہاں سالگرہ ہوتی ہے
+
+🌟 Today, I just want to remind you: You are so loved ❤️. You are so precious 💖. And you deserve every bit of happiness 🌈 the universe can give.
+
+🌺 Keep being the strong, crazy, beautiful soul 🌸 that you are my forever favorite human 💫 — my Khoti Janani — my Chandalan ,hamesha larti rehti mere sath — my angry bird, lekin ye b janti hu k tum care b bohot karti ho.
+
+
+Happy Birthday… truly… from my heart 🤍
+😘 یہ بے خُودی یہ لَبوں کی ہَنسی مُبارک ہَو 🎉 تمھیں یہ سالگرہ کی خُوشی مُبارک ہو Always with you — in laughter 😂, in memories 📸, and in every song 🎶 that reminds me of you. May your heart always smile 😊 and Allah protect you from evil eyes 👁️, bad intentions ❌, and toxic people ☠️. May Allah heal you completely 💝 and give you more happiness than you deserve 🌟. You will always remain in my prayers 🙏 and we all love you 💖 or ha choti choti baato pr preshan mat hoa karo.Allah tumhe tum se b piyara naseeb de💖.
+
+💌 Made with love just for you at 21 March 2026 💕
+Once again Happyyyyy 21st Birthdayyyy 🎂 Be happy… always 🤍
+Hamesha khush rehna 🤍 
+<button class="btn" onclick="showFinal()">Fold the letter</button>
+
+</div>
+</div>
+
+<!-- FINAL -->
+<div class="final" id="finalScreen">
+Once again Happyyyyy Birthdayyyy 🎂 Be happy… always 🤍
+</div>
+
+<script>
+//const birthday = new Date("March 21, 2026 00:00:00").getTime();
+const birthday=new Date("2026-02-21 00:00:00").getTime();
+
+const timer=setInterval(()=>{
+let now=new Date().getTime();
+let diff=birthday-now;
+if(diff<=0){
+clearInterval(timer);
+
+let count = 3;
+
+const shortTimer = setInterval(()=>{
+countdown.innerHTML = count;
+
+if(count === 0){
+clearInterval(shortTimer);
+countScreen.classList.add("hidden");
+birthdayScreen.classList.remove("hidden");
+}
+
+count--;
+},1000);
+
+return;
+}
+/*if(diff<=0){
+clearInterval(timer);
+countScreen.classList.add("hidden");
+birthdayScreen.classList.remove("hidden");
+return;
+}*/
+
+let h=Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+let m=Math.floor((diff%(1000*60*60))/(1000*60));
+let s=Math.floor((diff%(1000*60))/1000);
+
+countdown.innerHTML=h+"h "+m+"m "+s+"s";
+},1000);
+
+function goEnvelope(){
+birthdayScreen.classList.add("hidden");
+envelopeScreen.classList.remove("hidden");
+}
+
+function openEnvelope(){
+envelope.classList.add("open");
+setTimeout(()=>{
+letter.classList.add("show");
+startTyping();
+},700);
+}
+
+const messages=[
+"Happy Birthday Sanabil 🤍",
+"Wishing you a beautiful day filled with happiness and smiles.",
+"May this new year of your life bring you peace, success, and many wonderful moments.",
+"No matter where life takes us...",
+"I’ll always hope you stay happy and keep smiling.",
+"I just wanted to say… Love you bestie🤍."
+];
+
+let msgIndex=0;
+
+function startTyping(){typeNext();}
+
+function typeNext(){
+if(msgIndex>=messages.length){
+memoryBtn.style.display="block";
+return;
+}
+
+const msg=document.createElement("div");
+msg.className="msg me";
+chatBox.appendChild(msg);
+
+let i=0;
+function typeChar(){
+if(i<messages[msgIndex].length){
+msg.innerHTML+=messages[msgIndex].charAt(i);
+i++;
+chatBox.scrollTop=chatBox.scrollHeight;
+setTimeout(typeChar,25);
+}else{
+msgIndex++;
+setTimeout(typeNext,700);
+}
+}
+typeChar();
+}
+
+function openLetter(){
+letterPage.classList.add("show");
+}
+
+function showFinal(){
+letterPage.classList.remove("show");
+setTimeout(()=>{
+finalScreen.classList.add("show");
+},800);
+}
+</script>
+
+</body>
+
+</html>
